@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syllable Speedway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky1:#7ec8f5; --sky2:#cdeafd;
+    --hill:#5aa96a; --hill2:#3f8a52;
+    --road:#3a4150; --road2:#2c323e;
+    --lane:#ffd54a;
+    --ink:#1e222b;
+    --card:#ffffff;
+    --go:#1f9d55;
+    --stop:#d64545;
+    --blue:#1f6fd6;
+    --nitro:#ff7a1a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Comic Neue',sans-serif;color:var(--ink);
+    background:#eaf4fb;display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;overflow-x:hidden;
+  }
+  h1{
+    font-family:'Baloo 2',cursive;font-weight:800;margin:10px 0 0;
+    font-size:clamp(1.5rem,5vw,2.3rem);color:var(--blue);text-shadow:2px 2px 0 #fff;
+  }
+  .sub{margin:2px 0 8px;font-size:.98rem;text-align:center;padding:0 10px;}
+
+  .hud{
+    width:min(760px,96vw);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+    font-family:'Baloo 2',cursive;font-weight:600;margin-bottom:8px;
+  }
+  .pill{
+    background:var(--card);border-radius:999px;padding:5px 14px;
+    box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:1rem;display:flex;align-items:center;gap:6px;
+  }
+  .pill b{color:var(--blue);}
+  #scorePill{
+    font-size:1.45rem;background:linear-gradient(#fff6d8,#ffe9a8);
+    box-shadow:0 4px 0 #d9a600;padding:6px 20px;
+  }
+  #scorePill b{color:#b46b00;font-size:1.75rem;letter-spacing:.5px;}
+  #scorePill.bump{animation:scorebump .45s;}
+  @keyframes scorebump{0%{transform:scale(1);}35%{transform:scale(1.28) rotate(-2deg);}100%{transform:scale(1);}}
+  #gain{
+    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.35rem;color:var(--go);
+    opacity:0;margin-left:2px;
+  }
+  #gain.show{animation:gainpop .9s ease-out;}
+  @keyframes gainpop{0%{opacity:0;transform:translateY(10px) scale(.6);}
+    30%{opacity:1;transform:translateY(-2px) scale(1.25);}
+    100%{opacity:0;transform:translateY(-16px) scale(1);}}
+  #ridePill{background:#e8f1ff;box-shadow:0 3px 0 #9dbde8;}
+  #streakPill.hot{background:#fff3d6;box-shadow:0 3px 0 #e0a800;animation:pulse .6s infinite alternate;}
+  @keyframes pulse{from{transform:scale(1);}to{transform:scale(1.06);}}
+  .nitroBar{width:90px;height:12px;background:#dfe5ee;border-radius:999px;overflow:hidden;display:inline-block;}
+  .nitroFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd54a,var(--nitro));transition:width .3s;}
+
+  .scene{
+    width:min(760px,96vw);height:190px;position:relative;overflow:hidden;
+    border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.15);
+    background:linear-gradient(var(--sky1),var(--sky2));
+  }
+  .clouds,.hills,.road,.stripe,.rail{position:absolute;left:0;}
+  .clouds{
+    top:6px;width:200%;height:60px;
+    background:
+      radial-gradient(28px 16px at 60px 30px,#fff 98%,transparent),
+      radial-gradient(20px 12px at 100px 34px,#fff 98%,transparent),
+      radial-gradient(30px 18px at 320px 24px,#fff 98%,transparent),
+      radial-gradient(22px 13px at 360px 30px,#fff 98%,transparent),
+      radial-gradient(26px 15px at 560px 32px,#fff 98%,transparent);
+    animation:slide 26s linear infinite;opacity:.9;
+  }
+  .hills{
+    top:66px;width:200%;height:60px;
+    background:
+      radial-gradient(70px 46px at 80px 60px,var(--hill2) 98%,transparent),
+      radial-gradient(90px 54px at 240px 62px,var(--hill) 98%,transparent),
+      radial-gradient(60px 40px at 400px 60px,var(--hill2) 98%,transparent),
+      radial-gradient(95px 56px at 560px 62px,var(--hill) 98%,transparent);
+    animation:slide 14s linear infinite;
+  }
+  .rail{top:112px;width:200%;height:10px;
+    background:repeating-linear-gradient(90deg,#cfd6e0 0 6px,transparent 6px 40px);
+    animation:slide 6s linear infinite;}
+  .road{bottom:0;width:100%;height:78px;background:linear-gradient(var(--road),var(--road2));}
+  .stripe{
+    bottom:34px;width:200%;height:8px;border-radius:4px;
+    background:repeating-linear-gradient(90deg,var(--lane) 0 46px,transparent 46px 92px);
+    animation:slide 3.2s linear infinite;
+  }
+  @keyframes slide{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .scene.fast .stripe{animation-duration:.5s;}
+  .scene.fast .rail{animation-duration:1.1s;}
+  .scene.fast .hills{animation-duration:4s;}
+  .scene.boost{filter:saturate(1.3) brightness(1.06);}
+
+  .flag{
+    position:absolute;right:10px;bottom:6px;width:18px;height:78px;border-radius:4px;
+    background:repeating-conic-gradient(#fff 0 25%,#1b1b1b 0 50%) 0 0/10px 10px;
+    box-shadow:0 0 0 3px rgba(255,255,255,.25);
+  }
+  #car{
+    position:absolute;bottom:26px;left:3%;font-size:54px;transform:scaleX(-1);
+    transition:left .5s cubic-bezier(.3,1.5,.5,1);
+    filter:drop-shadow(3px 4px 3px rgba(0,0,0,.4));z-index:3;
+  }
+  #car.hop{animation:hop .45s;}
+  @keyframes hop{0%{bottom:26px;}40%{bottom:44px;}100%{bottom:26px;}}
+  .dust{position:absolute;bottom:24px;font-size:26px;opacity:0;z-index:2;pointer-events:none;}
+  .dust.go{animation:puff .6s ease-out;}
+  @keyframes puff{0%{opacity:.9;transform:translateX(0) scale(.6);}100%{opacity:0;transform:translateX(-46px) scale(1.5);}}
+  .lines{position:absolute;inset:0;pointer-events:none;opacity:0;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 3px,transparent 3px 60px);}
+  .lines.zoom{animation:zoom .5s linear;}
+  @keyframes zoom{0%{opacity:.8;transform:translateX(0);}100%{opacity:0;transform:translateX(-120px);}}
+  .popup{
+    position:absolute;font-family:'Baloo 2',cursive;font-weight:800;font-size:2.5rem;
+    color:#fff;-webkit-text-stroke:2px #1e222b;text-shadow:0 4px 8px rgba(0,0,0,.5);
+    pointer-events:none;z-index:4;white-space:nowrap;
+    animation:rise 1.1s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  @keyframes rise{
+    0%{opacity:0;transform:translateY(14px) scale(.5);}
+    25%{opacity:1;transform:translateY(-6px) scale(1.3);}
+    45%{transform:translateY(-14px) scale(1);}
+    100%{opacity:0;transform:translateY(-72px) scale(1);}}
+  .flame{position:absolute;bottom:26px;font-size:34px;opacity:0;z-index:2;pointer-events:none;}
+  .flame.on{animation:flick .9s ease-out;}
+  @keyframes flick{0%{opacity:1;transform:translateX(0) scale(1);}
+    100%{opacity:0;transform:translateX(-70px) scale(1.6);}}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50;}
+
+  .panel{
+    width:min(760px,96vw);background:var(--card);border-radius:18px;margin:12px 0 22px;
+    padding:16px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.13);
+  }
+  .stagelabel{
+    display:inline-block;background:var(--blue);color:#fff;font-family:'Baloo 2',cursive;
+    font-weight:800;border-radius:999px;padding:3px 16px;font-size:.95rem;margin-bottom:6px;
+  }
+  .prompt{margin:2px 0 12px;font-size:1.05rem;}
+  .built{min-height:62px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .slot{
+    min-width:78px;height:54px;padding:0 10px;border:3px dashed #b9c2d0;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.5rem;
+  }
+  .slot.sm{min-width:56px;height:46px;font-size:1.15rem;}
+  .slot.filled{border-style:solid;border-color:var(--go);background:#e9f8ef;animation:pop .3s;}
+  @keyframes pop{0%{transform:scale(.7);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+  .chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+  .chip{
+    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.55rem;
+    background:var(--lane);border:none;border-radius:14px;padding:12px 20px;
+    box-shadow:0 5px 0 #c99b00;cursor:pointer;color:var(--ink);transition:transform .1s;
+  }
+  .chip.word{font-size:1.15rem;padding:10px 16px;background:#8ecdf7;box-shadow:0 5px 0 #3d8ec4;}
+  .chip:active{transform:translateY(4px);}
+  .chip.next{outline:4px solid rgba(31,111,214,.35);}
+  .chip.used{visibility:hidden;}
+  .chip.wrong{animation:shake .4s;background:#f5aba8;box-shadow:0 5px 0 #aa3333;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-9px);}75%{transform:translateX(9px);}}
+  .msg{min-height:1.7em;font-weight:700;font-size:1.12rem;margin:12px 0 0;}
+  .msg.good{color:var(--go);}
+  .msg.bad{color:var(--stop);}
+  .bigword{font-family:'Baloo 2',cursive;font-weight:800;font-size:2.1rem;color:var(--go);}
+  .btn{
+    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.15rem;margin:12px 6px 0;
+    background:var(--blue);color:#fff;border:none;border-radius:14px;padding:12px 26px;
+    box-shadow:0 5px 0 #14498f;cursor:pointer;
+  }
+  .btn.alt{background:var(--go);box-shadow:0 5px 0 #147a41;}
+  .btn:active{transform:translateY(4px);}
+  .hidden{display:none;}
+  .huge{font-size:3.2rem;margin:4px 0;}
+  .stats{font-size:1.05rem;line-height:1.6;}
+  footer{font-size:.82rem;color:#456;padding-bottom:16px;text-align:center;}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+
+<h1>🏁 SYLLABLE SPEEDWAY 🏁</h1>
+<p class="sub" id="sub">Tap each chunk left to right. Every chunk you read moves your car down the track!</p>
+
+<div class="hud">
+  <div class="pill" id="scorePill">🏅 <b id="hudScore">0</b> pts <span id="gain"></span></div>
+  <div class="pill" id="streakPill">🔥 streak <b id="hudStreak">0</b></div>
+  <div class="pill">⛽ <span class="nitroBar"><span class="nitroFill" id="nitroFill"></span></span></div>
+  <div class="pill">🚦 <b id="hudRound">1</b>/<b id="hudTotal">13</b></div>
+  <div class="pill" id="ridePill">🚗 <b id="rideName">Race Car</b></div>
+</div>
+
+<div class="scene" id="scene">
+  <div class="clouds"></div>
+  <div class="hills"></div>
+  <div class="rail"></div>
+  <div class="road"></div>
+  <div class="stripe"></div>
+  <div class="flag"></div>
+  <div class="lines" id="lines"></div>
+  <div class="dust" id="dust">💨</div>
+  <div class="flame" id="flame">🔥</div>
+  <div id="car">🚗</div>
+</div>
+
+<div class="panel" id="panel">
+  <span class="stagelabel" id="stageLabel">Stage 1 · Build the word</span>
+  <p class="prompt" id="prompt">Read each chunk out loud as you tap it.</p>
+  <div class="built" id="built"></div>
+  <div class="chips" id="chips"></div>
+  <p class="msg" id="msg"></p>
+  <button class="btn hidden" id="btnNext">Next ➜</button>
+</div>
+
+<div class="panel hidden" id="finishPanel">
+  <div class="huge" id="finishArt">🏆</div>
+  <p class="bigword" id="finishTitle">Checkered flag!</p>
+  <p class="stats" id="finishStats"></p>
+  <button class="btn alt" id="btnContinue">Start Stage 2 ➜</button>
+  <button class="btn hidden" id="btnRestart">Race again 🔄</button>
+</div>
+
+<canvas id="confetti"></canvas>
+<footer>Words &amp; sentences from “How Do Cars Get Their Power?”</footer>
+
+<script>
+/* ============ CONTENT ============ */
+const WORDS = [
+  {w:"motor",       s:["mo","tor"]},
+  {w:"engine",      s:["en","gine"]},
+  {w:"power",       s:["pow","er"]},
+  {w:"racing",      s:["ra","cing"]},
+  {w:"compare",     s:["com","pare"]},
+  {w:"batteries",   s:["bat","ter","ies"]},
+  {w:"family",      s:["fam","i","ly"]},
+  {w:"vehicle",     s:["ve","hi","cle"]},
+  {w:"gasoline",    s:["gas","o","line"]},
+  {w:"electric",    s:["e","lec","tric"]},
+  {w:"combustion",  s:["com","bus","tion"]},
+  {w:"adventure",   s:["ad","ven","ture"]},
+  {w:"electricity", s:["e","lec","tric","i","ty"]}
+];
+
+const SENTENCES = [
+  ["Most","cars","need","fuel","for","power."],
+  ["There","are","two","main","types","of","cars."],
+  ["Combustion","engines","burn","fuel","inside","the","engine."],
+  ["Electric","cars","run","on","electricity."],
+  ["A","battery","can","power","an","electric","motor."]
+];
+
+const VEHICLES = [
+  {e:"🏍️",n:"Motorcycle"},
+  {e:"🚚",n:"Box Truck"},
+  {e:"🛻",n:"Pickup Truck"},
+  {e:"🚛",n:"Big Rig"},
+  {e:"🏍️",n:"Dirt Bike"},
+  {e:"🚜",n:"Tractor"},
+  {e:"🚒",n:"Fire Truck"},
+  {e:"🚙",n:"4x4"},
+  {e:"🚐",n:"Van"},
+  {e:"🏎️",n:"Race Car"},
+  {e:"🚓",n:"Patrol Truck"},
+  {e:"🚌",n:"Bus"},
+  {e:"🚗",n:"Sedan"}
+];
+let rideQueue=[], ride=VEHICLES[0];
+
+/* ============ STATE ============ */
+let stage=1, idx=0, part=0, score=0, streak=0, bestStreak=0, nitro=0, missesThisRound=0, cleanRounds=0;
+const $=id=>document.getElementById(id);
+const scene=$("scene"), car=$("car"), built=$("built"), chips=$("chips"), msg=$("msg");
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function list(){return stage===1?WORDS:SENTENCES;}
+function pieces(){return stage===1?WORDS[idx].s:SENTENCES[idx];}
+function carPct(){return parseFloat(car.style.left)||3;}
+function nextRide(){
+  if(!rideQueue.length) rideQueue=shuffle(VEHICLES.slice());
+  ride=rideQueue.pop();
+  car.textContent=ride.e;
+  $("rideName").textContent=ride.n;
+}
+
+/* ============ EFFECTS ============ */
+function popup(text,color){
+  const p=document.createElement("div");
+  p.className="popup"; p.textContent=text;
+  if(color) p.style.color=color;
+  p.style.left=Math.min(carPct()+4,80)+"%";
+  p.style.bottom="86px";
+  scene.appendChild(p);
+  setTimeout(function(){p.remove();},1000);
+}
+let zoomTimer=null;
+function zoomEffect(){
+  scene.classList.add("fast");
+  const lines=$("lines"), dust=$("dust");
+  lines.classList.remove("zoom"); void lines.offsetWidth; lines.classList.add("zoom");
+  dust.style.left=carPct()+"%";
+  dust.classList.remove("go"); void dust.offsetWidth; dust.classList.add("go");
+  clearTimeout(zoomTimer);
+  zoomTimer=setTimeout(function(){scene.classList.remove("fast");},700);
+}
+function nitroBurst(){
+  scene.classList.add("boost");
+  popup("NITRO! ⚡ +50","#ffd54a");
+  const f=$("flame");
+  f.style.left=carPct()+"%";
+  f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+  setTimeout(function(){scene.classList.remove("boost");},1400);
+}
+
+/* confetti */
+const cvs=$("confetti"), ctx=cvs.getContext("2d");
+let bits=[], running=false;
+function sizeCanvas(){cvs.width=window.innerWidth;cvs.height=window.innerHeight;}
+sizeCanvas(); window.addEventListener("resize",sizeCanvas);
+function confetti(n){
+  const colors=["#ffd54a","#1f9d55","#1f6fd6","#ff7a1a","#e94f77","#ffffff"];
+  for(let i=0;i<n;i++){
+    bits.push({x:Math.random()*cvs.width,y:-20-Math.random()*140,
+      vx:(Math.random()-.5)*3,vy:2+Math.random()*4,
+      s:6+Math.random()*8,r:Math.random()*6,
+      c:colors[Math.floor(Math.random()*colors.length)]});
+  }
+  if(!running){running=true;requestAnimationFrame(drawBits);}
+}
+function drawBits(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  bits=bits.filter(function(b){return b.y<cvs.height+40;});
+  bits.forEach(function(b){
+    b.x+=b.vx;b.y+=b.vy;b.r+=.15;
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.r);
+    ctx.fillStyle=b.c;ctx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);ctx.restore();
+  });
+  if(bits.length){requestAnimationFrame(drawBits);}
+  else{running=false;ctx.clearRect(0,0,cvs.width,cvs.height);}
+}
+
+/* ============ ROUND FLOW ============ */
+function loadRound(){
+  const items=pieces();
+  part=0; missesThisRound=0;
+  $("hudRound").textContent=idx+1;
+  $("hudTotal").textContent=list().length;
+  msg.textContent=""; msg.className="msg";
+  $("btnNext").classList.add("hidden");
+
+  built.innerHTML="";
+  items.forEach(function(){
+    const d=document.createElement("div");
+    d.className="slot"+(stage===2?" sm":"");
+    built.appendChild(d);
+  });
+
+  chips.innerHTML="";
+  const order = stage===1 ? items.slice() : shuffle(items.slice());
+  order.forEach(function(txt){
+    const b=document.createElement("button");
+    b.className="chip"+(stage===2?" word":"");
+    b.textContent=txt;
+    b.onclick=function(){pick(b,txt);};
+    chips.appendChild(b);
+  });
+  highlightNext();
+  car.style.left="3%";
+  nextRide();
+}
+
+function highlightNext(){
+  if(stage!==1) return;
+  const all=Array.prototype.slice.call(chips.children);
+  all.forEach(function(c){c.classList.remove("next");});
+  const target=all.filter(function(c){return !c.classList.contains("used");})[0];
+  if(target) target.classList.add("next");
+}
+
+function pick(btn,txt){
+  const items=pieces();
+  if(part>=items.length || btn.classList.contains("used")) return;
+
+  if(txt===items[part]){
+    btn.classList.add("used");
+    const slot=built.children[part];
+    slot.textContent=txt; slot.classList.add("filled");
+    part++;
+    streak++; if(streak>bestStreak) bestStreak=streak;
+    const mult = streak>=10 ? 3 : streak>=5 ? 2 : 1;
+    const pts = 10*mult;
+    score+=pts;
+    nitro=Math.min(100,nitro+20);
+    updateHud();
+    car.style.left=(3+(part/items.length)*82)+"%";
+    showGain(pts);
+    popup("+"+pts+(mult>1?"  ×"+mult+" 🔥":""), mult>1?"#ffd54a":"#ffffff");
+    car.classList.remove("hop"); void car.offsetWidth; car.classList.add("hop");
+    zoomEffect();
+    if(nitro>=100){ nitro=0; score+=50; updateHud(); showGain(50); nitroBurst(); }
+    highlightNext();
+    msg.textContent=""; msg.className="msg";
+    if(part===items.length) roundDone();
+  }else{
+    missesThisRound++;
+    streak=0; updateHud();
+    btn.classList.add("wrong");
+    setTimeout(function(){btn.classList.remove("wrong");},420);
+    msg.textContent = stage===1
+      ? "Careful — tap the chunks from left to right."
+      : "Not next. Which word comes next in the sentence?";
+    msg.className="msg bad";
+  }
+}
+
+function roundDone(){
+  const perfect = missesThisRound===0;
+  const bonus = perfect ? 100 : 40;
+  if(perfect) cleanRounds++;
+  score+=bonus; updateHud(); showGain(bonus);
+  popup("+"+bonus+" 🏁", "#8dffb0");
+  confetti(perfect?100:50);
+  car.style.left="86%";
+  if(stage===1){
+    msg.innerHTML='<span class="bigword">'+WORDS[idx].w+'</span><br>'+
+      WORDS[idx].s.length+' syllables · +'+bonus+' bonus 🏁';
+  }else{
+    msg.innerHTML='<span class="bigword">'+SENTENCES[idx].join(" ")+'</span><br>+'+bonus+' bonus 🏁';
+  }
+  msg.className="msg good";
+  const nb=$("btnNext");
+  nb.classList.remove("hidden");
+  nb.textContent = (idx+1<list().length) ? "Next ➜" : "Finish stage 🏆";
+}
+
+function showGain(pts){
+  const g=$("gain"), pill=$("scorePill");
+  g.textContent="+"+pts;
+  g.classList.remove("show"); void g.offsetWidth; g.classList.add("show");
+  pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump");
+}
+function updateHud(){
+  $("hudScore").textContent=score;
+  $("hudStreak").textContent=streak;
+  $("nitroFill").style.width=nitro+"%";
+  $("streakPill").classList.toggle("hot",streak>=5);
+}
+
+/* ============ STAGE FLOW ============ */
+$("btnNext").onclick=function(){
+  idx++;
+  if(idx>=list().length) endStage(); else loadRound();
+};
+
+function endStage(){
+  $("panel").classList.add("hidden");
+  $("finishPanel").classList.remove("hidden");
+  confetti(170);
+  if(stage===1){
+    $("finishArt").textContent="🏁🚗💨";
+    $("finishTitle").textContent="Stage 1 complete!";
+    $("finishStats").innerHTML="You built <b>"+WORDS.length+"</b> words.<br>Score: <b>"+score+
+      "</b> · Best streak: <b>"+bestStreak+"</b> · Perfect words: <b>"+cleanRounds+"</b>";
+    $("btnContinue").classList.remove("hidden");
+    $("btnRestart").classList.add("hidden");
+  }else{
+    $("finishArt").textContent="🏆🎉";
+    $("finishTitle").textContent="Grand champion!";
+    $("finishStats").innerHTML="Final score: <b>"+score+"</b><br>Best streak: <b>"+bestStreak+
+      "</b> · Perfect sentences: <b>"+cleanRounds+"</b>";
+    $("btnContinue").classList.add("hidden");
+    $("btnRestart").classList.remove("hidden");
+  }
+}
+
+$("btnContinue").onclick=function(){
+  stage=2; idx=0; cleanRounds=0;
+  $("finishPanel").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  $("stageLabel").textContent="Stage 2 · Build the sentence";
+  $("prompt").textContent="Tap the words in order. Look for the capital letter and the period!";
+  $("sub").textContent="Put the scrambled words in order to build a sentence about cars.";
+  loadRound();
+};
+
+$("btnRestart").onclick=startGame;
+
+function startGame(){
+  stage=1; idx=0; score=0; streak=0; bestStreak=0; nitro=0; cleanRounds=0;
+  rideQueue=[];
+  $("stageLabel").textContent="Stage 1 · Build the word";
+  $("prompt").textContent="Read each chunk out loud as you tap it.";
+  $("sub").textContent="Tap each chunk left to right. Every chunk you read moves your car down the track!";
+  $("finishPanel").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  updateHud();
+  loadRound();
+}
+startGame();
+</script>
+</body>
+</html>
