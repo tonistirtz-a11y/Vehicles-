@@ -9,212 +9,225 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --sky1:#7ec8f5; --sky2:#cdeafd;
-    --hill:#5aa96a; --hill2:#3f8a52;
-    --road:#3a4150; --road2:#2c323e;
-    --lane:#ffd54a;
-    --ink:#1e222b;
-    --card:#ffffff;
-    --go:#1f9d55;
-    --stop:#d64545;
-    --blue:#1f6fd6;
-    --nitro:#ff7a1a;
+    --sky1:#7ec8f5; --sky2:#cdeafd; --hill:#5aa96a; --hill2:#3f8a52;
+    --road:#3a4150; --road2:#2c323e; --lane:#ffd54a;
+    --ink:#1e222b; --card:#fff; --go:#1f9d55; --stop:#d64545;
+    --blue:#1f6fd6; --gold:#e8a600;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;}
   body{
-    font-family:'Comic Neue',sans-serif;color:var(--ink);
-    background:#eaf4fb;display:flex;flex-direction:column;align-items:center;
-    min-height:100vh;overflow-x:hidden;
+    font-family:'Comic Neue',sans-serif;color:var(--ink);background:#eaf4fb;
+    display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden;
   }
-  h1{
-    font-family:'Baloo 2',cursive;font-weight:800;margin:10px 0 0;
-    font-size:clamp(1.5rem,5vw,2.3rem);color:var(--blue);text-shadow:2px 2px 0 #fff;
-  }
-  .sub{margin:2px 0 8px;font-size:.98rem;text-align:center;padding:0 10px;}
+  h1{font-family:'Baloo 2',cursive;font-weight:800;margin:8px 0 0;
+     font-size:clamp(1.4rem,4.6vw,2.1rem);color:var(--blue);text-shadow:2px 2px 0 #fff;}
+  .sub{margin:2px 0 6px;font-size:.95rem;text-align:center;padding:0 10px;}
+  .hidden{display:none !important;}
 
-  .hud{
-    width:min(760px,96vw);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
-    font-family:'Baloo 2',cursive;font-weight:600;margin-bottom:8px;
-  }
-  .pill{
-    background:var(--card);border-radius:999px;padding:5px 14px;
-    box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:1rem;display:flex;align-items:center;gap:6px;
-  }
+  /* ---------- HUD ---------- */
+  .hud{width:min(780px,96vw);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;
+       font-family:'Baloo 2',cursive;font-weight:600;margin-bottom:7px;}
+  .pill{background:var(--card);border-radius:999px;padding:5px 14px;
+        box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:.98rem;display:flex;align-items:center;gap:6px;}
   .pill b{color:var(--blue);}
-  #scorePill{
-    font-size:1.45rem;background:linear-gradient(#fff6d8,#ffe9a8);
-    box-shadow:0 4px 0 #d9a600;padding:6px 20px;
-  }
-  #scorePill b{color:#b46b00;font-size:1.75rem;letter-spacing:.5px;}
-  #scorePill.bump{animation:scorebump .45s;}
-  @keyframes scorebump{0%{transform:scale(1);}35%{transform:scale(1.28) rotate(-2deg);}100%{transform:scale(1);}}
-  #gain{
-    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.35rem;color:var(--go);
-    opacity:0;margin-left:2px;
-  }
+  #coinPill{font-size:1.35rem;background:linear-gradient(#fff6d8,#ffe9a8);
+            box-shadow:0 4px 0 var(--gold);padding:6px 18px;}
+  #coinPill b{color:#a65f00;font-size:1.6rem;}
+  #coinPill.bump{animation:cbump .45s;}
+  @keyframes cbump{0%{transform:scale(1);}35%{transform:scale(1.26) rotate(-2deg);}100%{transform:scale(1);}}
+  #gain{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.25rem;color:var(--go);opacity:0;}
   #gain.show{animation:gainpop .9s ease-out;}
-  @keyframes gainpop{0%{opacity:0;transform:translateY(10px) scale(.6);}
-    30%{opacity:1;transform:translateY(-2px) scale(1.25);}
-    100%{opacity:0;transform:translateY(-16px) scale(1);}}
-  #ridePill{background:#e8f1ff;box-shadow:0 3px 0 #9dbde8;}
-  #streakPill.hot{background:#fff3d6;box-shadow:0 3px 0 #e0a800;animation:pulse .6s infinite alternate;}
+  @keyframes gainpop{0%{opacity:0;transform:translateY(8px) scale(.6);}
+    30%{opacity:1;transform:translateY(-2px) scale(1.25);}100%{opacity:0;transform:translateY(-14px);}}
+  #streakPill.hot{background:#fff3d6;box-shadow:0 3px 0 var(--gold);animation:pulse .6s infinite alternate;}
   @keyframes pulse{from{transform:scale(1);}to{transform:scale(1.06);}}
-  .nitroBar{width:90px;height:12px;background:#dfe5ee;border-radius:999px;overflow:hidden;display:inline-block;}
-  .nitroFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd54a,var(--nitro));transition:width .3s;}
 
-  .scene{
-    width:min(760px,96vw);height:190px;position:relative;overflow:hidden;
-    border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.15);
-    background:linear-gradient(var(--sky1),var(--sky2));
-  }
+  /* ---------- PACE BAR ---------- */
+  .pacewrap{width:min(780px,96vw);height:18px;background:#dfe6ef;border-radius:999px;
+            overflow:hidden;margin-bottom:6px;box-shadow:inset 0 2px 4px rgba(0,0,0,.12);}
+  .pacefill{height:100%;width:100%;background:linear-gradient(90deg,var(--go),#8ede9f);
+            transition:width .1s linear;}
+  .pacefill.warn{background:linear-gradient(90deg,#e8a600,#ffd54a);}
+  .pacefill.danger{background:linear-gradient(90deg,#c0392b,#ff7a6a);animation:flash .4s infinite alternate;}
+  @keyframes flash{from{opacity:1;}to{opacity:.55;}}
+
+  /* ---------- SCENE ---------- */
+  .scene{width:min(780px,96vw);height:200px;position:relative;overflow:hidden;
+         border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.15);
+         background:linear-gradient(var(--sky1),var(--sky2));}
   .clouds,.hills,.road,.stripe,.rail{position:absolute;left:0;}
-  .clouds{
-    top:6px;width:200%;height:60px;
-    background:
-      radial-gradient(28px 16px at 60px 30px,#fff 98%,transparent),
+  .clouds{top:6px;width:200%;height:60px;opacity:.9;animation:slide 26s linear infinite;
+    background:radial-gradient(28px 16px at 60px 30px,#fff 98%,transparent),
       radial-gradient(20px 12px at 100px 34px,#fff 98%,transparent),
       radial-gradient(30px 18px at 320px 24px,#fff 98%,transparent),
-      radial-gradient(22px 13px at 360px 30px,#fff 98%,transparent),
-      radial-gradient(26px 15px at 560px 32px,#fff 98%,transparent);
-    animation:slide 26s linear infinite;opacity:.9;
-  }
-  .hills{
-    top:66px;width:200%;height:60px;
-    background:
-      radial-gradient(70px 46px at 80px 60px,var(--hill2) 98%,transparent),
+      radial-gradient(26px 15px at 560px 32px,#fff 98%,transparent);}
+  .hills{top:70px;width:200%;height:60px;animation:slide 14s linear infinite;
+    background:radial-gradient(70px 46px at 80px 60px,var(--hill2) 98%,transparent),
       radial-gradient(90px 54px at 240px 62px,var(--hill) 98%,transparent),
       radial-gradient(60px 40px at 400px 60px,var(--hill2) 98%,transparent),
-      radial-gradient(95px 56px at 560px 62px,var(--hill) 98%,transparent);
-    animation:slide 14s linear infinite;
-  }
-  .rail{top:112px;width:200%;height:10px;
-    background:repeating-linear-gradient(90deg,#cfd6e0 0 6px,transparent 6px 40px);
-    animation:slide 6s linear infinite;}
-  .road{bottom:0;width:100%;height:78px;background:linear-gradient(var(--road),var(--road2));}
-  .stripe{
-    bottom:34px;width:200%;height:8px;border-radius:4px;
-    background:repeating-linear-gradient(90deg,var(--lane) 0 46px,transparent 46px 92px);
-    animation:slide 3.2s linear infinite;
-  }
+      radial-gradient(95px 56px at 560px 62px,var(--hill) 98%,transparent);}
+  .rail{top:116px;width:200%;height:10px;animation:slide 6s linear infinite;
+    background:repeating-linear-gradient(90deg,#cfd6e0 0 6px,transparent 6px 40px);}
+  .road{bottom:0;width:100%;height:84px;background:linear-gradient(var(--road),var(--road2));}
+  .stripe{bottom:38px;width:200%;height:8px;border-radius:4px;animation:slide 3.2s linear infinite;
+    background:repeating-linear-gradient(90deg,var(--lane) 0 46px,transparent 46px 92px);}
   @keyframes slide{from{transform:translateX(0);}to{transform:translateX(-50%);}}
   .scene.fast .stripe{animation-duration:.5s;}
   .scene.fast .rail{animation-duration:1.1s;}
   .scene.fast .hills{animation-duration:4s;}
-  .scene.boost{filter:saturate(1.3) brightness(1.06);}
-
-  .flag{
-    position:absolute;right:10px;bottom:6px;width:18px;height:78px;border-radius:4px;
-    background:repeating-conic-gradient(#fff 0 25%,#1b1b1b 0 50%) 0 0/10px 10px;
-    box-shadow:0 0 0 3px rgba(255,255,255,.25);
-  }
-  #car{
-    position:absolute;bottom:26px;left:3%;font-size:54px;transform:scaleX(-1);
-    transition:left .5s cubic-bezier(.3,1.5,.5,1);
-    filter:drop-shadow(3px 4px 3px rgba(0,0,0,.4));z-index:3;
-  }
+  .scene.boost{filter:saturate(1.3) brightness(1.07);}
+  .flag{position:absolute;right:10px;bottom:6px;width:18px;height:84px;border-radius:4px;
+        background:repeating-conic-gradient(#fff 0 25%,#1b1b1b 0 50%) 0 0/10px 10px;
+        box-shadow:0 0 0 3px rgba(255,255,255,.25);}
+  #car,#rival{position:absolute;font-size:52px;transform:scaleX(-1);
+    transition:left .45s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(3px 4px 3px rgba(0,0,0,.4));}
+  #car{bottom:30px;left:3%;z-index:4;}
+  #rival{bottom:6px;left:0%;z-index:3;font-size:44px;opacity:.95;}
   #car.hop{animation:hop .45s;}
-  @keyframes hop{0%{bottom:26px;}40%{bottom:44px;}100%{bottom:26px;}}
-  .dust{position:absolute;bottom:24px;font-size:26px;opacity:0;z-index:2;pointer-events:none;}
+  @keyframes hop{0%{bottom:30px;}40%{bottom:48px;}100%{bottom:30px;}}
+  .dust,.flame{position:absolute;bottom:28px;opacity:0;z-index:2;pointer-events:none;}
+  .dust{font-size:26px;} .flame{font-size:34px;}
   .dust.go{animation:puff .6s ease-out;}
-  @keyframes puff{0%{opacity:.9;transform:translateX(0) scale(.6);}100%{opacity:0;transform:translateX(-46px) scale(1.5);}}
+  .flame.on{animation:puff .9s ease-out;}
+  @keyframes puff{0%{opacity:.9;transform:translateX(0) scale(.6);}100%{opacity:0;transform:translateX(-56px) scale(1.6);}}
   .lines{position:absolute;inset:0;pointer-events:none;opacity:0;
     background:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 3px,transparent 3px 60px);}
   .lines.zoom{animation:zoom .5s linear;}
   @keyframes zoom{0%{opacity:.8;transform:translateX(0);}100%{opacity:0;transform:translateX(-120px);}}
-  .popup{
-    position:absolute;font-family:'Baloo 2',cursive;font-weight:800;font-size:2.5rem;
+  .popup{position:absolute;font-family:'Baloo 2',cursive;font-weight:800;font-size:2.4rem;
     color:#fff;-webkit-text-stroke:2px #1e222b;text-shadow:0 4px 8px rgba(0,0,0,.5);
-    pointer-events:none;z-index:4;white-space:nowrap;
-    animation:rise 1.1s cubic-bezier(.2,1.4,.4,1) forwards;
-  }
-  @keyframes rise{
-    0%{opacity:0;transform:translateY(14px) scale(.5);}
-    25%{opacity:1;transform:translateY(-6px) scale(1.3);}
-    45%{transform:translateY(-14px) scale(1);}
-    100%{opacity:0;transform:translateY(-72px) scale(1);}}
-  .flame{position:absolute;bottom:26px;font-size:34px;opacity:0;z-index:2;pointer-events:none;}
-  .flame.on{animation:flick .9s ease-out;}
-  @keyframes flick{0%{opacity:1;transform:translateX(0) scale(1);}
-    100%{opacity:0;transform:translateX(-70px) scale(1.6);}}
-  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50;}
+    pointer-events:none;z-index:6;white-space:nowrap;animation:rise 1.1s cubic-bezier(.2,1.4,.4,1) forwards;}
+  @keyframes rise{0%{opacity:0;transform:translateY(14px) scale(.5);}
+    25%{opacity:1;transform:translateY(-6px) scale(1.3);}100%{opacity:0;transform:translateY(-70px) scale(1);}}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:90;}
 
-  .panel{
-    width:min(760px,96vw);background:var(--card);border-radius:18px;margin:12px 0 22px;
-    padding:16px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.13);
-  }
-  .stagelabel{
-    display:inline-block;background:var(--blue);color:#fff;font-family:'Baloo 2',cursive;
-    font-weight:800;border-radius:999px;padding:3px 16px;font-size:.95rem;margin-bottom:6px;
-  }
-  .prompt{margin:2px 0 12px;font-size:1.05rem;}
-  .built{min-height:62px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
-  .slot{
-    min-width:78px;height:54px;padding:0 10px;border:3px dashed #b9c2d0;border-radius:12px;
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.5rem;
-  }
-  .slot.sm{min-width:56px;height:46px;font-size:1.15rem;}
+  /* ---------- PANELS ---------- */
+  .panel{width:min(780px,96vw);background:var(--card);border-radius:18px;margin:12px 0 22px;
+         padding:16px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.13);}
+  .stagelabel{display:inline-block;background:var(--blue);color:#fff;font-family:'Baloo 2',cursive;
+    font-weight:800;border-radius:999px;padding:3px 16px;font-size:.92rem;margin-bottom:6px;}
+  .prompt{margin:2px 0 12px;font-size:1.03rem;}
+  .built{min-height:60px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .slot{min-width:76px;height:54px;padding:0 10px;border:3px dashed #b9c2d0;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:1.5rem;}
+  .slot.sm{min-width:54px;height:46px;font-size:1.12rem;}
   .slot.filled{border-style:solid;border-color:var(--go);background:#e9f8ef;animation:pop .3s;}
   @keyframes pop{0%{transform:scale(.7);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
   .chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
-  .chip{
-    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.55rem;
-    background:var(--lane);border:none;border-radius:14px;padding:12px 20px;
-    box-shadow:0 5px 0 #c99b00;cursor:pointer;color:var(--ink);transition:transform .1s;
-  }
-  .chip.word{font-size:1.15rem;padding:10px 16px;background:#8ecdf7;box-shadow:0 5px 0 #3d8ec4;}
+  .chip{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.5rem;background:var(--lane);
+    border:none;border-radius:14px;padding:12px 20px;box-shadow:0 5px 0 #c99b00;cursor:pointer;color:var(--ink);}
+  .chip.word{font-size:1.12rem;padding:10px 16px;background:#8ecdf7;box-shadow:0 5px 0 #3d8ec4;}
   .chip:active{transform:translateY(4px);}
   .chip.next{outline:4px solid rgba(31,111,214,.35);}
   .chip.used{visibility:hidden;}
-  .chip.wrong{animation:shake .4s;background:#f5aba8;box-shadow:0 5px 0 #aa3333;}
+  .chip.wrong{animation:shake .4s;background:#f5aba8;box-shadow:0 5px 0 #a33;}
   @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-9px);}75%{transform:translateX(9px);}}
-  .msg{min-height:1.7em;font-weight:700;font-size:1.12rem;margin:12px 0 0;}
-  .msg.good{color:var(--go);}
-  .msg.bad{color:var(--stop);}
-  .bigword{font-family:'Baloo 2',cursive;font-weight:800;font-size:2.1rem;color:var(--go);}
-  .btn{
-    font-family:'Baloo 2',cursive;font-weight:800;font-size:1.15rem;margin:12px 6px 0;
-    background:var(--blue);color:#fff;border:none;border-radius:14px;padding:12px 26px;
-    box-shadow:0 5px 0 #14498f;cursor:pointer;
-  }
+  .msg{min-height:1.6em;font-weight:700;font-size:1.1rem;margin:10px 0 0;}
+  .msg.good{color:var(--go);} .msg.bad{color:var(--stop);}
+  .bigword{font-family:'Baloo 2',cursive;font-weight:800;font-size:2rem;color:var(--go);}
+  .btn{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.1rem;margin:10px 5px 0;
+    background:var(--blue);color:#fff;border:none;border-radius:14px;padding:12px 24px;
+    box-shadow:0 5px 0 #14498f;cursor:pointer;}
   .btn.alt{background:var(--go);box-shadow:0 5px 0 #147a41;}
+  .btn.gold{background:var(--gold);box-shadow:0 5px 0 #9c7100;color:#241a00;}
+  .btn.ghost{background:#eef2f7;color:#2a3140;box-shadow:0 5px 0 #c3ccd8;}
+  .btn.big{font-size:1.5rem;padding:16px 40px;}
   .btn:active{transform:translateY(4px);}
-  .hidden{display:none;}
-  .huge{font-size:3.2rem;margin:4px 0;}
-  .stats{font-size:1.05rem;line-height:1.6;}
-  footer{font-size:.82rem;color:#456;padding-bottom:16px;text-align:center;}
-  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+  .huge{font-size:3rem;margin:2px 0;}
+
+  /* home */
+  .goalrow{display:flex;justify-content:center;gap:8px;margin:8px 0 4px;}
+  .dot{width:26px;height:26px;border-radius:50%;background:#dde5ee;display:flex;
+       align-items:center;justify-content:center;font-size:15px;}
+  .dot.done{background:var(--go);color:#fff;}
+  .pickrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;}
+  .tile{border:3px solid #dde5ee;border-radius:14px;padding:8px 10px;background:#fff;
+        cursor:pointer;min-width:84px;font-family:'Baloo 2',cursive;font-weight:600;font-size:.85rem;}
+  .tile .em{font-size:2rem;display:block;line-height:1.1;}
+  .tile.sel{border-color:var(--blue);background:#eaf3ff;box-shadow:0 4px 0 #b9d3f5;}
+  .tile.locked{opacity:.5;}
+  .tile .cost{color:#a65f00;font-weight:800;}
+  .levelbar{height:14px;background:#dfe6ef;border-radius:999px;overflow:hidden;margin:8px auto 2px;max-width:340px;}
+  .levelfill{height:100%;background:linear-gradient(90deg,var(--blue),#63a7f5);transition:width .4s;}
+  .badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;}
+  .badge{font-size:1.7rem;opacity:.25;filter:grayscale(1);}
+  .badge.on{opacity:1;filter:none;animation:pop .4s;}
+
+  /* crates */
+  .crates{display:flex;gap:14px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+  .crate{font-size:3.4rem;cursor:pointer;background:none;border:none;animation:wig 1.4s infinite alternate;}
+  .crate:nth-child(2){animation-delay:.2s;} .crate:nth-child(3){animation-delay:.4s;}
+  @keyframes wig{from{transform:rotate(-6deg) scale(1);}to{transform:rotate(6deg) scale(1.08);}}
+  .crate:disabled{animation:none;opacity:.35;}
+
+  /* setup */
+  #gear{position:fixed;top:6px;right:6px;z-index:80;background:#fff;border:none;border-radius:999px;
+    padding:6px 12px;font-family:'Baloo 2',cursive;font-weight:600;font-size:.85rem;
+    box-shadow:0 3px 0 rgba(0,0,0,.15);cursor:pointer;color:#456;}
+  .backdrop{position:fixed;inset:0;background:rgba(20,28,40,.62);z-index:85;
+    display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;}
+  .setup{background:#fff;border-radius:18px;padding:18px;width:min(660px,96vw);text-align:left;}
+  .setup h2{font-family:'Baloo 2',cursive;margin:0 0 2px;color:var(--blue);font-size:1.35rem;}
+  .setup label{font-family:'Baloo 2',cursive;font-weight:600;display:block;margin-top:12px;}
+  .setup p.help{font-size:.9rem;margin:4px 0;color:#445;}
+  .setup textarea{width:100%;min-height:130px;font-family:'Comic Neue',sans-serif;font-size:1rem;
+    border:2px solid #cfd8e3;border-radius:10px;padding:10px;resize:vertical;}
+  .setup select,.setup input[type=number]{font-family:'Comic Neue',sans-serif;font-size:1rem;
+    padding:7px;border:2px solid #cfd8e3;border-radius:8px;}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;}
+  .note{font-size:.9rem;margin-top:10px;min-height:1.2em;font-weight:700;}
+  .note.ok{color:var(--go);} .note.err{color:var(--stop);}
+  #linkOut{width:100%;margin-top:8px;font-size:.82rem;padding:8px;border:2px solid #cfd8e3;border-radius:8px;}
+  footer{font-size:.8rem;color:#456;padding-bottom:14px;text-align:center;}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;}}
 </style>
 </head>
 <body>
 
 <h1>🏁 SYLLABLE SPEEDWAY 🏁</h1>
-<p class="sub" id="sub">Tap each chunk left to right. Every chunk you read moves your car down the track!</p>
+<p class="sub" id="sub">Beat the rival to the flag!</p>
 
-<div class="hud">
-  <div class="pill" id="scorePill">🏅 <b id="hudScore">0</b> pts <span id="gain"></span></div>
-  <div class="pill" id="streakPill">🔥 streak <b id="hudStreak">0</b></div>
-  <div class="pill">⛽ <span class="nitroBar"><span class="nitroFill" id="nitroFill"></span></span></div>
-  <div class="pill">🚦 <b id="hudRound">1</b>/<b id="hudTotal">13</b></div>
-  <div class="pill" id="ridePill">🚗 <b id="rideName">Race Car</b></div>
+<div class="hud" id="hud">
+  <div class="pill" id="coinPill">🪙 <b id="hudCoins">0</b> <span id="gain"></span></div>
+  <div class="pill" id="streakPill">🔥 <b id="hudStreak">0</b></div>
+  <div class="pill">🏁 <b id="hudLap">1</b>/<b id="hudLaps">3</b></div>
+  <div class="pill" id="ridePill">🛻 <b id="rideName">Pickup</b></div>
+  <button class="pill" id="btnSound" style="border:none;cursor:pointer;font-family:'Baloo 2',cursive;">🔊</button>
 </div>
 
+<div class="pacewrap hidden" id="pacewrap"><div class="pacefill" id="pacefill"></div></div>
+
 <div class="scene" id="scene">
-  <div class="clouds"></div>
-  <div class="hills"></div>
-  <div class="rail"></div>
-  <div class="road"></div>
-  <div class="stripe"></div>
-  <div class="flag"></div>
+  <div class="clouds"></div><div class="hills"></div><div class="rail"></div>
+  <div class="road"></div><div class="stripe"></div><div class="flag"></div>
   <div class="lines" id="lines"></div>
   <div class="dust" id="dust">💨</div>
   <div class="flame" id="flame">🔥</div>
-  <div id="car">🚗</div>
+  <div id="rival">🚓</div>
+  <div id="car">🛻</div>
 </div>
 
-<div class="panel" id="panel">
-  <span class="stagelabel" id="stageLabel">Stage 1 · Build the word</span>
+<!-- HOME -->
+<div class="panel" id="home">
+  <p class="stagelabel" id="rankLabel">Rookie Driver</p>
+  <div class="levelbar"><div class="levelfill" id="levelfill"></div></div>
+  <p class="prompt" id="rankNext">2 more races to rank up</p>
+
+  <p style="margin:6px 0 0;font-weight:700;">Today's goal</p>
+  <div class="goalrow" id="goalRow"></div>
+
+  <button class="btn big alt" id="btnStart">🚦 START RACE</button>
+  <div>
+    <button class="btn ghost" id="btnGarage">🔧 Garage</button>
+    <button class="btn ghost" id="btnPace">⏱️ Pace: Medium</button>
+  </div>
+  <div class="badges" id="badgeRow"></div>
+</div>
+
+<!-- RACE -->
+<div class="panel hidden" id="race">
+  <span class="stagelabel" id="stageLabel">Build the word</span>
   <p class="prompt" id="prompt">Read each chunk out loud as you tap it.</p>
   <div class="built" id="built"></div>
   <div class="chips" id="chips"></div>
@@ -222,290 +235,549 @@
   <button class="btn hidden" id="btnNext">Next ➜</button>
 </div>
 
-<div class="panel hidden" id="finishPanel">
-  <div class="huge" id="finishArt">🏆</div>
-  <p class="bigword" id="finishTitle">Checkered flag!</p>
-  <p class="stats" id="finishStats"></p>
-  <button class="btn alt" id="btnContinue">Start Stage 2 ➜</button>
-  <button class="btn hidden" id="btnRestart">Race again 🔄</button>
+<!-- RESULTS -->
+<div class="panel hidden" id="results">
+  <div class="huge" id="resultArt">🏆</div>
+  <p class="bigword" id="resultTitle">You win!</p>
+  <p id="resultStats"></p>
+  <p style="font-weight:700;margin-bottom:0;" id="crateLabel">Pick a mystery crate! 📦</p>
+  <div class="crates" id="crateRow">
+    <button class="crate">📦</button><button class="crate">🎁</button><button class="crate">🧰</button>
+  </div>
+  <p class="msg" id="crateMsg"></p>
+  <button class="btn big alt hidden" id="btnAgain">Next race ➜</button>
+  <button class="btn ghost hidden" id="btnHome">Home</button>
+</div>
+
+<!-- GARAGE -->
+<div class="panel hidden" id="garage">
+  <p class="stagelabel">🔧 Garage</p>
+  <p class="prompt">Tap a ride to drive it. Locked ones cost coins.</p>
+  <div class="pickrow" id="vehicleRow"></div>
+  <p class="stagelabel" style="margin-top:16px;">🌄 Tracks</p>
+  <div class="pickrow" id="themeRow"></div>
+  <p class="msg" id="garageMsg"></p>
+  <button class="btn" id="btnBack">Back to the start line</button>
+</div>
+
+<!-- SETUP -->
+<button id="gear">⚙️ Teacher</button>
+<div class="backdrop hidden" id="setupBox">
+  <div class="setup">
+    <h2>Teacher setup</h2>
+    <p class="help">One word per line, syllables split with hyphens — that's exactly how the chunks appear.<br>
+      <code>mo-tor</code> &nbsp; <code>bat-ter-ies</code> &nbsp; <code>e-lec-tric-i-ty</code></p>
+    <label for="wordBox">Words</label>
+    <textarea id="wordBox" spellcheck="false"></textarea>
+    <label for="sentBox">Sentences (one per line, keep the capital and the period)</label>
+    <textarea id="sentBox" spellcheck="false"></textarea>
+    <div class="row">
+      <label style="margin:0">Pace
+        <select id="paceSel">
+          <option value="0">Off — no timer</option>
+          <option value="15">Gentle</option>
+          <option value="10">Medium</option>
+          <option value="7">Fast</option>
+          <option value="5">Blazing</option>
+        </select>
+      </label>
+      <label style="margin:0">Words per race <input type="number" id="lapsIn" min="1" max="8" value="3" style="width:64px"></label>
+      <label style="margin:0">Races in the goal <input type="number" id="goalIn" min="1" max="10" value="4" style="width:64px"></label>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="btnSave">Save &amp; play</button>
+      <button class="btn ghost" id="btnDefaults">Load car words</button>
+      <button class="btn ghost" id="btnLink">Copy link to this set</button>
+      <button class="btn ghost" id="btnReset">Reset coins &amp; unlocks</button>
+      <button class="btn" id="btnClose">Close</button>
+    </div>
+    <p class="note" id="setupNote"></p>
+    <input id="linkOut" class="hidden" readonly>
+  </div>
 </div>
 
 <canvas id="confetti"></canvas>
-<footer>Words &amp; sentences from “How Do Cars Get Their Power?”</footer>
+<footer>Syllable Speedway · built for structured literacy practice</footer>
 
 <script>
-/* ============ CONTENT ============ */
-const WORDS = [
-  {w:"motor",       s:["mo","tor"]},
-  {w:"engine",      s:["en","gine"]},
-  {w:"power",       s:["pow","er"]},
-  {w:"racing",      s:["ra","cing"]},
-  {w:"compare",     s:["com","pare"]},
-  {w:"batteries",   s:["bat","ter","ies"]},
-  {w:"family",      s:["fam","i","ly"]},
-  {w:"vehicle",     s:["ve","hi","cle"]},
-  {w:"gasoline",    s:["gas","o","line"]},
-  {w:"electric",    s:["e","lec","tric"]},
-  {w:"combustion",  s:["com","bus","tion"]},
-  {w:"adventure",   s:["ad","ven","ture"]},
-  {w:"electricity", s:["e","lec","tric","i","ty"]}
+/* ================= CONTENT ================= */
+const DEFAULT_WORDS=[
+  {w:"motor",s:["mo","tor"]},{w:"engine",s:["en","gine"]},{w:"power",s:["pow","er"]},
+  {w:"racing",s:["ra","cing"]},{w:"compare",s:["com","pare"]},{w:"batteries",s:["bat","ter","ies"]},
+  {w:"family",s:["fam","i","ly"]},{w:"vehicle",s:["ve","hi","cle"]},{w:"gasoline",s:["gas","o","line"]},
+  {w:"electric",s:["e","lec","tric"]},{w:"combustion",s:["com","bus","tion"]},
+  {w:"adventure",s:["ad","ven","ture"]},{w:"electricity",s:["e","lec","tric","i","ty"]}
 ];
-
-const SENTENCES = [
+const DEFAULT_SENTENCES=[
   ["Most","cars","need","fuel","for","power."],
   ["There","are","two","main","types","of","cars."],
   ["Combustion","engines","burn","fuel","inside","the","engine."],
   ["Electric","cars","run","on","electricity."],
   ["A","battery","can","power","an","electric","motor."]
 ];
+let WORDS=DEFAULT_WORDS.slice(), SENTENCES=DEFAULT_SENTENCES.slice();
 
-const VEHICLES = [
-  {e:"🏍️",n:"Motorcycle"},
-  {e:"🚚",n:"Box Truck"},
-  {e:"🛻",n:"Pickup Truck"},
-  {e:"🚛",n:"Big Rig"},
-  {e:"🏍️",n:"Dirt Bike"},
-  {e:"🚜",n:"Tractor"},
-  {e:"🚒",n:"Fire Truck"},
-  {e:"🚙",n:"4x4"},
-  {e:"🚐",n:"Van"},
-  {e:"🏎️",n:"Race Car"},
-  {e:"🚓",n:"Patrol Truck"},
-  {e:"🚌",n:"Bus"},
-  {e:"🚗",n:"Sedan"}
+const VEHICLES=[
+  {id:"pickup",e:"🛻",n:"Pickup",cost:0},
+  {id:"moto",e:"🏍️",n:"Motorcycle",cost:0},
+  {id:"box",e:"🚚",n:"Box Truck",cost:60},
+  {id:"scoot",e:"🛵",n:"Dirt Scooter",cost:90},
+  {id:"rig",e:"🚛",n:"Big Rig",cost:130},
+  {id:"fire",e:"🚒",n:"Fire Truck",cost:180},
+  {id:"tract",e:"🚜",n:"Tractor",cost:230},
+  {id:"suv",e:"🚙",n:"Monster 4x4",cost:290},
+  {id:"race",e:"🏎️",n:"Race Car",cost:360},
+  {id:"rocket",e:"🚀",n:"Rocket Hauler",cost:450},
+  {id:"ufo",e:"🛸",n:"UFO Hauler",cost:600}
 ];
-let rideQueue=[], ride=VEHICLES[0];
+const THEMES=[
+  {id:"day",n:"Sunny Day",lvl:0,v:{sky1:"#7ec8f5",sky2:"#cdeafd",hill:"#5aa96a",hill2:"#3f8a52",road:"#3a4150",road2:"#2c323e"}},
+  {id:"sunset",n:"Sunset",lvl:2,v:{sky1:"#ff9f5a",sky2:"#ffe0b3",hill:"#8a5a7a",hill2:"#6b4266",road:"#42394a",road2:"#2f2937"}},
+  {id:"night",n:"Night City",lvl:3,v:{sky1:"#141d3a",sky2:"#3a4a7d",hill:"#243255",hill2:"#1a2440",road:"#22262f",road2:"#15181f"}},
+  {id:"snow",n:"Snow Road",lvl:4,v:{sky1:"#b9dcf0",sky2:"#f2fbff",hill:"#ffffff",hill2:"#dbe9f2",road:"#59636f",road2:"#454e58"}},
+  {id:"desert",n:"Desert",lvl:5,v:{sky1:"#f6c86b",sky2:"#ffeec9",hill:"#d9a441",hill2:"#b9862c",road:"#6b6355",road2:"#524c41"}}
+];
+const RANKS=[
+  {r:0,n:"Rookie Driver"},{r:3,n:"Junior Racer"},{r:6,n:"Road Pro"},
+  {r:10,n:"Speed Ace"},{r:15,n:"Track Champion"},{r:22,n:"Speedway Legend"}
+];
+const BADGES=[
+  {id:"first",e:"🥉",n:"First race"},{id:"perfect",e:"💯",n:"Perfect race"},
+  {id:"streak8",e:"🔥",n:"8 streak"},{id:"beat",e:"🏆",n:"Beat the rival"},
+  {id:"goal",e:"🎯",n:"Goal met"},{id:"rides",e:"🚛",n:"5 rides owned"}
+];
 
-/* ============ STATE ============ */
-let stage=1, idx=0, part=0, score=0, streak=0, bestStreak=0, nitro=0, missesThisRound=0, cleanRounds=0;
-const $=id=>document.getElementById(id);
-const scene=$("scene"), car=$("car"), built=$("built"), chips=$("chips"), msg=$("msg");
+/* ================= SAVE ================= */
+const KEY="speedwaySave2";
+let save={coins:0,unlocked:["pickup","moto"],vehicle:"pickup",theme:"day",
+          races:0,goal:4,laps:3,pace:10,badges:[],bestStreak:0,goalDone:0,sound:true};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+function loadSave(){
+  try{const r=localStorage.getItem(KEY);if(r)Object.assign(save,JSON.parse(r));}catch(e){}
+  try{
+    const q=new URLSearchParams(location.search).get("d");
+    if(q){const o=decodeSet(q);
+      if(o.words&&o.words.length)WORDS=o.words;
+      if(o.sentences&&o.sentences.length)SENTENCES=o.sentences;
+      if(o.pace!==undefined)save.pace=o.pace;
+      if(o.laps)save.laps=o.laps; if(o.goal)save.goal=o.goal;}
+    else{const c=localStorage.getItem(KEY+"set");
+      if(c){const o=JSON.parse(c);
+        if(o.words&&o.words.length)WORDS=o.words;
+        if(o.sentences&&o.sentences.length)SENTENCES=o.sentences;}}
+  }catch(e){}
+}
+
+/* ================= STATE ================= */
+let mode="word", queue=[], lap=0, part=0, streak=0, coinsThisRace=0,
+    missesThisRace=0, wordCursor=0, sentCursor=0, paceT=null, paceLeft=0,
+    paceMax=0, rivalPct=0, beatRival=true, timerOn=false;
+const $=function(i){return document.getElementById(i);};
+const scene=$("scene"),car=$("car"),rival=$("rival"),built=$("built"),chips=$("chips"),msg=$("msg");
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function list(){return stage===1?WORDS:SENTENCES;}
-function pieces(){return stage===1?WORDS[idx].s:SENTENCES[idx];}
 function carPct(){return parseFloat(car.style.left)||3;}
-function nextRide(){
-  if(!rideQueue.length) rideQueue=shuffle(VEHICLES.slice());
-  ride=rideQueue.pop();
-  car.textContent=ride.e;
-  $("rideName").textContent=ride.n;
-}
+function vehicle(id){for(let i=0;i<VEHICLES.length;i++)if(VEHICLES[i].id===id)return VEHICLES[i];return VEHICLES[0];}
+function rank(){let r=RANKS[0];for(let i=0;i<RANKS.length;i++)if(save.races>=RANKS[i].r)r=RANKS[i];return r;}
+function rankIdx(){let k=0;for(let i=0;i<RANKS.length;i++)if(save.races>=RANKS[i].r)k=i;return k;}
+function screenTo(id){["home","race","results","garage"].forEach(function(s){$(s).classList.add("hidden");});$(id).classList.remove("hidden");}
 
-/* ============ EFFECTS ============ */
-function popup(text,color){
-  const p=document.createElement("div");
-  p.className="popup"; p.textContent=text;
-  if(color) p.style.color=color;
-  p.style.left=Math.min(carPct()+4,80)+"%";
-  p.style.bottom="86px";
-  scene.appendChild(p);
-  setTimeout(function(){p.remove();},1000);
+/* ================= SOUND ================= */
+let AC=null;
+function ac(){
+  try{
+    if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+    if(AC&&AC.state==="suspended")AC.resume();
+  }catch(e){}
+  return AC;
 }
-let zoomTimer=null;
-function zoomEffect(){
+function tone(f,dur,type,vol,delay){
+  if(!save.sound)return;
+  const a=ac();if(!a)return;
+  try{
+    const t=a.currentTime+(delay||0);
+    const o=a.createOscillator(),g=a.createGain();
+    o.type=type||"square";o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.03);
+  }catch(e){}
+}
+function sweep(f1,f2,dur,type,vol,delay){
+  if(!save.sound)return;
+  const a=ac();if(!a)return;
+  try{
+    const t=a.currentTime+(delay||0);
+    const o=a.createOscillator(),g=a.createGain();
+    o.type=type||"sawtooth";
+    o.frequency.setValueAtTime(f1,t);o.frequency.linearRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.03);
+  }catch(e){}
+}
+function seq(notes,type,vol,gap){
+  notes.forEach(function(f,i){tone(f,(gap||0.1)*1.4,type||"square",vol||0.11,i*(gap||0.1));});
+}
+const SFX={
+  good:function(mult){tone(660,0.09,"square",0.1);if(mult>1)tone(880,0.1,"square",0.09,0.06);},
+  fast:function(){tone(1046,0.07,"triangle",0.1);tone(1568,0.09,"triangle",0.09,0.05);},
+  wrong:function(){tone(190,0.16,"sine",0.11);tone(150,0.18,"sine",0.09,0.08);},
+  tick:function(hot){tone(hot?1400:900,0.035,"square",hot?0.09:0.055);},
+  rival:function(){sweep(520,900,0.28,"sawtooth",0.09);sweep(520,900,0.28,"sawtooth",0.09,0.3);},
+  word:function(){seq([523,659,784,1047],"square",0.11,0.085);},
+  race:function(){seq([523,659,784,1047,1319],"square",0.12,0.09);tone(1568,0.5,"triangle",0.09,0.5);},
+  coin:function(){tone(1319,0.06,"triangle",0.09);tone(1760,0.1,"triangle",0.08,0.05);},
+  crate:function(){seq([784,988,1319,1760],"triangle",0.1,0.07);},
+  rank:function(){seq([523,784,1047,1319,1568],"square",0.12,0.1);},
+  start:function(){tone(440,0.12,"square",0.1);tone(440,0.12,"square",0.1,0.18);tone(880,0.3,"square",0.12,0.36);}
+};
+
+/* ================= EFFECTS ================= */
+function popup(t,c){
+  const p=document.createElement("div");p.className="popup";p.textContent=t;
+  if(c)p.style.color=c;p.style.left=Math.min(carPct()+3,74)+"%";p.style.bottom="92px";
+  scene.appendChild(p);setTimeout(function(){p.remove();},1050);
+}
+let zt=null;
+function zoomFx(){
   scene.classList.add("fast");
-  const lines=$("lines"), dust=$("dust");
-  lines.classList.remove("zoom"); void lines.offsetWidth; lines.classList.add("zoom");
-  dust.style.left=carPct()+"%";
-  dust.classList.remove("go"); void dust.offsetWidth; dust.classList.add("go");
-  clearTimeout(zoomTimer);
-  zoomTimer=setTimeout(function(){scene.classList.remove("fast");},700);
+  const l=$("lines"),d=$("dust");
+  l.classList.remove("zoom");void l.offsetWidth;l.classList.add("zoom");
+  d.style.left=carPct()+"%";d.classList.remove("go");void d.offsetWidth;d.classList.add("go");
+  clearTimeout(zt);zt=setTimeout(function(){scene.classList.remove("fast");},700);
 }
-function nitroBurst(){
-  scene.classList.add("boost");
-  popup("NITRO! ⚡ +50","#ffd54a");
-  const f=$("flame");
-  f.style.left=carPct()+"%";
-  f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
-  setTimeout(function(){scene.classList.remove("boost");},1400);
+function flameFx(){
+  const f=$("flame");f.style.left=carPct()+"%";
+  f.classList.remove("on");void f.offsetWidth;f.classList.add("on");
 }
-
-/* confetti */
-const cvs=$("confetti"), ctx=cvs.getContext("2d");
-let bits=[], running=false;
-function sizeCanvas(){cvs.width=window.innerWidth;cvs.height=window.innerHeight;}
-sizeCanvas(); window.addEventListener("resize",sizeCanvas);
+const cvs=$("confetti"),ctx=cvs.getContext("2d");let bits=[],running=false;
+function sizeC(){cvs.width=innerWidth;cvs.height=innerHeight;}sizeC();addEventListener("resize",sizeC);
 function confetti(n){
-  const colors=["#ffd54a","#1f9d55","#1f6fd6","#ff7a1a","#e94f77","#ffffff"];
-  for(let i=0;i<n;i++){
-    bits.push({x:Math.random()*cvs.width,y:-20-Math.random()*140,
-      vx:(Math.random()-.5)*3,vy:2+Math.random()*4,
-      s:6+Math.random()*8,r:Math.random()*6,
-      c:colors[Math.floor(Math.random()*colors.length)]});
-  }
+  const cs=["#ffd54a","#1f9d55","#1f6fd6","#ff7a1a","#e94f77","#fff"];
+  for(let i=0;i<n;i++)bits.push({x:Math.random()*cvs.width,y:-20-Math.random()*140,
+    vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*8,r:Math.random()*6,
+    c:cs[Math.floor(Math.random()*cs.length)]});
   if(!running){running=true;requestAnimationFrame(drawBits);}
 }
 function drawBits(){
   ctx.clearRect(0,0,cvs.width,cvs.height);
   bits=bits.filter(function(b){return b.y<cvs.height+40;});
-  bits.forEach(function(b){
-    b.x+=b.vx;b.y+=b.vy;b.r+=.15;
+  bits.forEach(function(b){b.x+=b.vx;b.y+=b.vy;b.r+=.15;
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.r);
-    ctx.fillStyle=b.c;ctx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);ctx.restore();
-  });
-  if(bits.length){requestAnimationFrame(drawBits);}
-  else{running=false;ctx.clearRect(0,0,cvs.width,cvs.height);}
+    ctx.fillStyle=b.c;ctx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);ctx.restore();});
+  if(bits.length)requestAnimationFrame(drawBits);else{running=false;ctx.clearRect(0,0,cvs.width,cvs.height);}
+}
+function applyTheme(){
+  let t=THEMES[0];for(let i=0;i<THEMES.length;i++)if(THEMES[i].id===save.theme)t=THEMES[i];
+  for(const k in t.v)scene.style.setProperty("--"+k,t.v[k]);
+}
+function addCoins(n){
+  save.coins+=n;$("hudCoins").textContent=save.coins;
+  const g=$("gain"),p=$("coinPill");g.textContent="+"+n;
+  g.classList.remove("show");void g.offsetWidth;g.classList.add("show");
+  p.classList.remove("bump");void p.offsetWidth;p.classList.add("bump");
+  persist();
+}
+function award(id){
+  if(save.badges.indexOf(id)<0){save.badges.push(id);persist();
+    popup("BADGE! "+BADGES.filter(function(b){return b.id===id;})[0].e,"#ffd54a");}
 }
 
-/* ============ ROUND FLOW ============ */
-function loadRound(){
-  const items=pieces();
-  part=0; missesThisRound=0;
-  $("hudRound").textContent=idx+1;
-  $("hudTotal").textContent=list().length;
-  msg.textContent=""; msg.className="msg";
-  $("btnNext").classList.add("hidden");
+/* ================= PACE / RIVAL ================= */
+function startPace(){
+  stopPace();
+  if(!save.pace){$("pacewrap").classList.add("hidden");timerOn=false;return;}
+  timerOn=true;$("pacewrap").classList.remove("hidden");
+  paceMax=save.pace*1000;paceLeft=paceMax;
+  const step=100;let ticks=0;
+  paceT=setInterval(function(){
+    paceLeft-=step;ticks++;
+    const p2=paceLeft/paceMax;
+    if(p2<0.25){ if(ticks%3===0)SFX.tick(true); }
+    else if(p2<0.55){ if(ticks%8===0)SFX.tick(false); }
+    const pct=Math.max(0,paceLeft/paceMax*100);
+    const f=$("pacefill");
+    f.style.width=pct+"%";
+    f.className="pacefill"+(pct<25?" danger":pct<55?" warn":"");
+    rivalPct=3+(1-paceLeft/paceMax)*(itemTargetPct()-3);
+    rival.style.left=rivalPct+"%";
+    if(paceLeft<=0){stopPace();rivalPasses();}
+  },step);
+}
+function stopPace(){if(paceT){clearInterval(paceT);paceT=null;}}
+function itemTargetPct(){const items=queue[lap];return 3+((part+1)/items.length)*82;}
+function rivalPasses(){
+  beatRival=false;SFX.rival();
+  rival.style.left=Math.min(carPct()+8,88)+"%";
+  msg.textContent="The rival slipped past — keep going and pass them back!";
+  msg.className="msg bad";
+  streak=0;$("hudStreak").textContent=0;$("streakPill").classList.remove("hot");
+}
 
+/* ================= RACE ================= */
+function buildQueue(){
+  queue=[];
+  mode = (save.races>0 && (save.races+1)%3===0 && SENTENCES.length) ? "sentence" : "word";
+  if(mode==="sentence"){
+    const n=Math.min(2,SENTENCES.length);
+    for(let i=0;i<n;i++){queue.push(SENTENCES[sentCursor%SENTENCES.length]);sentCursor++;}
+  }else{
+    const n=Math.min(save.laps,Math.max(1,WORDS.length));
+    for(let i=0;i<n;i++){queue.push(WORDS[wordCursor%WORDS.length].s);wordCursor++;}
+  }
+}
+function startRace(){
+  buildQueue();lap=0;coinsThisRace=0;missesThisRace=0;streak=0;beatRival=true;
+  const v=vehicle(save.vehicle);car.textContent=v.e;$("rideName").textContent=v.n;
+  $("hudLaps").textContent=queue.length;
+  $("stageLabel").textContent = mode==="sentence" ? "⚡ BONUS ROUND · Build the sentence" : "Build the word";
+  $("prompt").textContent = mode==="sentence"
+    ? "Tap the words in order — capital first, period last."
+    : "Read each chunk out loud as you tap it.";
+  $("sub").textContent = save.pace ? "Stay ahead of the rival!" : "Take your time and read every chunk.";
+  applyTheme();SFX.start();screenTo("race");loadItem();
+}
+function loadItem(){
+  const items=queue[lap];
+  part=0;$("hudLap").textContent=lap+1;
+  msg.textContent="";msg.className="msg";$("btnNext").classList.add("hidden");
   built.innerHTML="";
-  items.forEach(function(){
-    const d=document.createElement("div");
-    d.className="slot"+(stage===2?" sm":"");
-    built.appendChild(d);
-  });
-
+  items.forEach(function(){const d=document.createElement("div");
+    d.className="slot"+(mode==="sentence"?" sm":"");built.appendChild(d);});
   chips.innerHTML="";
-  const order = stage===1 ? items.slice() : shuffle(items.slice());
+  const order = mode==="sentence" ? shuffle(items.slice()) : items.slice();
   order.forEach(function(txt){
     const b=document.createElement("button");
-    b.className="chip"+(stage===2?" word":"");
-    b.textContent=txt;
-    b.onclick=function(){pick(b,txt);};
-    chips.appendChild(b);
+    b.className="chip"+(mode==="sentence"?" word":"");
+    b.textContent=txt;b.onclick=function(){pick(b,txt);};chips.appendChild(b);
   });
   highlightNext();
-  car.style.left="3%";
-  nextRide();
+  car.style.left="3%";rival.style.left="0%";rivalPct=0;
+  startPace();
 }
-
 function highlightNext(){
-  if(stage!==1) return;
+  if(mode==="sentence")return;
   const all=Array.prototype.slice.call(chips.children);
   all.forEach(function(c){c.classList.remove("next");});
-  const target=all.filter(function(c){return !c.classList.contains("used");})[0];
-  if(target) target.classList.add("next");
+  const t=all.filter(function(c){return !c.classList.contains("used");})[0];
+  if(t)t.classList.add("next");
 }
-
 function pick(btn,txt){
-  const items=pieces();
-  if(part>=items.length || btn.classList.contains("used")) return;
-
+  const items=queue[lap];
+  if(part>=items.length||btn.classList.contains("used"))return;
   if(txt===items[part]){
+    const fast = timerOn && paceLeft>paceMax*0.5;
     btn.classList.add("used");
-    const slot=built.children[part];
-    slot.textContent=txt; slot.classList.add("filled");
-    part++;
-    streak++; if(streak>bestStreak) bestStreak=streak;
-    const mult = streak>=10 ? 3 : streak>=5 ? 2 : 1;
-    const pts = 10*mult;
-    score+=pts;
-    nitro=Math.min(100,nitro+20);
-    updateHud();
+    const slot=built.children[part];slot.textContent=txt;slot.classList.add("filled");
+    part++;streak++;if(streak>save.bestStreak)save.bestStreak=streak;
+    $("hudStreak").textContent=streak;$("streakPill").classList.toggle("hot",streak>=5);
+    if(streak===8)award("streak8");
+    const mult = streak>=10?3:streak>=5?2:1;
+    let pts=5*mult; if(fast){pts+=5;}
+    coinsThisRace+=pts;addCoins(pts);
+    SFX.good(mult); if(fast)SFX.fast();
+    popup("+"+pts+(mult>1?" ×"+mult:"")+(fast?" ⚡":""),mult>1||fast?"#ffd54a":"#fff");
     car.style.left=(3+(part/items.length)*82)+"%";
-    showGain(pts);
-    popup("+"+pts+(mult>1?"  ×"+mult+" 🔥":""), mult>1?"#ffd54a":"#ffffff");
-    car.classList.remove("hop"); void car.offsetWidth; car.classList.add("hop");
-    zoomEffect();
-    if(nitro>=100){ nitro=0; score+=50; updateHud(); showGain(50); nitroBurst(); }
+    car.classList.remove("hop");void car.offsetWidth;car.classList.add("hop");
+    zoomFx();
+    if(streak>0&&streak%5===0){flameFx();scene.classList.add("boost");
+      setTimeout(function(){scene.classList.remove("boost");},900);}
     highlightNext();
-    msg.textContent=""; msg.className="msg";
-    if(part===items.length) roundDone();
+    if(msg.className.indexOf("bad")>=0){msg.textContent="";msg.className="msg";}
+    if(part===items.length)itemDone();else startPace();
   }else{
-    missesThisRound++;
-    streak=0; updateHud();
-    btn.classList.add("wrong");
-    setTimeout(function(){btn.classList.remove("wrong");},420);
-    msg.textContent = stage===1
-      ? "Careful — tap the chunks from left to right."
-      : "Not next. Which word comes next in the sentence?";
+    missesThisRace++;streak=0;$("hudStreak").textContent=0;$("streakPill").classList.remove("hot");
+    SFX.wrong();
+    btn.classList.add("wrong");setTimeout(function(){btn.classList.remove("wrong");},420);
+    msg.textContent = mode==="sentence" ? "Not next — which word comes next?" : "Careful — chunks go left to right.";
     msg.className="msg bad";
   }
 }
-
-function roundDone(){
-  const perfect = missesThisRound===0;
-  const bonus = perfect ? 100 : 40;
-  if(perfect) cleanRounds++;
-  score+=bonus; updateHud(); showGain(bonus);
-  popup("+"+bonus+" 🏁", "#8dffb0");
-  confetti(perfect?100:50);
-  car.style.left="86%";
-  if(stage===1){
-    msg.innerHTML='<span class="bigword">'+WORDS[idx].w+'</span><br>'+
-      WORDS[idx].s.length+' syllables · +'+bonus+' bonus 🏁';
-  }else{
-    msg.innerHTML='<span class="bigword">'+SENTENCES[idx].join(" ")+'</span><br>+'+bonus+' bonus 🏁';
-  }
+function itemDone(){
+  stopPace();$("pacewrap").classList.add("hidden");
+  car.style.left="86%";confetti(50);SFX.word();
+  const txt = mode==="sentence" ? queue[lap].join(" ") : queue[lap].join("");
+  msg.innerHTML='<span class="bigword">'+txt+'</span>';
   msg.className="msg good";
-  const nb=$("btnNext");
-  nb.classList.remove("hidden");
-  nb.textContent = (idx+1<list().length) ? "Next ➜" : "Finish stage 🏆";
+  const nb=$("btnNext");nb.classList.remove("hidden");
+  nb.textContent = (lap+1<queue.length) ? "Next ➜" : "Finish the race 🏁";
 }
-
-function showGain(pts){
-  const g=$("gain"), pill=$("scorePill");
-  g.textContent="+"+pts;
-  g.classList.remove("show"); void g.offsetWidth; g.classList.add("show");
-  pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump");
-}
-function updateHud(){
-  $("hudScore").textContent=score;
-  $("hudStreak").textContent=streak;
-  $("nitroFill").style.width=nitro+"%";
-  $("streakPill").classList.toggle("hot",streak>=5);
-}
-
-/* ============ STAGE FLOW ============ */
 $("btnNext").onclick=function(){
-  idx++;
-  if(idx>=list().length) endStage(); else loadRound();
+  lap++;
+  if(lap>=queue.length)raceDone();else loadItem();
 };
 
-function endStage(){
-  $("panel").classList.add("hidden");
-  $("finishPanel").classList.remove("hidden");
-  confetti(170);
-  if(stage===1){
-    $("finishArt").textContent="🏁🚗💨";
-    $("finishTitle").textContent="Stage 1 complete!";
-    $("finishStats").innerHTML="You built <b>"+WORDS.length+"</b> words.<br>Score: <b>"+score+
-      "</b> · Best streak: <b>"+bestStreak+"</b> · Perfect words: <b>"+cleanRounds+"</b>";
-    $("btnContinue").classList.remove("hidden");
-    $("btnRestart").classList.add("hidden");
-  }else{
-    $("finishArt").textContent="🏆🎉";
-    $("finishTitle").textContent="Grand champion!";
-    $("finishStats").innerHTML="Final score: <b>"+score+"</b><br>Best streak: <b>"+bestStreak+
-      "</b> · Perfect sentences: <b>"+cleanRounds+"</b>";
-    $("btnContinue").classList.add("hidden");
-    $("btnRestart").classList.remove("hidden");
-  }
+/* ================= RESULTS ================= */
+function raceDone(){
+  stopPace();$("pacewrap").classList.add("hidden");
+  save.races++;save.goalDone++;
+  const perfect=missesThisRace===0;
+  let bonus=20; if(perfect)bonus+=30; if(beatRival&&save.pace)bonus+=25;
+  addCoins(bonus);coinsThisRace+=bonus;SFX.race();
+  award("first"); if(perfect)award("perfect"); if(beatRival&&save.pace)award("beat");
+  if(save.unlocked.length>=5)award("rides");
+  const prevRank=rankIdx();persist();
+  confetti(150);
+  $("resultArt").textContent = beatRival ? "🏁🏆" : "🏁👍";
+  $("resultTitle").textContent = beatRival&&save.pace ? "You beat the rival!" : "Race complete!";
+  $("resultStats").innerHTML="You earned <b>"+coinsThisRace+"</b> coins"+
+    (perfect?" · <b>perfect run!</b>":"")+"<br>Best streak so far: <b>"+save.bestStreak+"</b>";
+  $("crateLabel").classList.remove("hidden");$("crateRow").classList.remove("hidden");
+  $("crateMsg").textContent="";
+  Array.prototype.slice.call($("crateRow").children).forEach(function(c){c.disabled=false;});
+  $("btnAgain").classList.add("hidden");$("btnHome").classList.add("hidden");
+  if(rankIdx()>prevRank)setTimeout(function(){popup("RANK UP! "+rank().n,"#ffd54a");confetti(120);SFX.rank();},1200);
+  if(save.goalDone>=save.goal)award("goal");
+  screenTo("results");
+}
+Array.prototype.slice.call($("crateRow").children).forEach(function(c){
+  c.onclick=function(){
+    Array.prototype.slice.call($("crateRow").children).forEach(function(x){x.disabled=true;});
+    const roll=Math.random();let txt;
+    if(roll<0.10){
+      const locked=VEHICLES.filter(function(v){return save.unlocked.indexOf(v.id)<0;});
+      if(locked.length){const v=locked[Math.floor(Math.random()*locked.length)];
+        save.unlocked.push(v.id);txt="🎉 JACKPOT — you unlocked the "+v.n+" "+v.e+"!";}
+      else{addCoins(100);txt="💰 100 coins!";}
+    }else if(roll<0.35){addCoins(60);txt="💰 60 coins!";}
+    else if(roll<0.70){addCoins(30);txt="💰 30 coins!";}
+    else{addCoins(15);txt="💰 15 coins!";}
+    c.textContent="✨";confetti(70);SFX.crate();persist();
+    $("crateMsg").textContent=txt;$("crateMsg").className="msg good";
+    $("btnAgain").classList.remove("hidden");$("btnHome").classList.remove("hidden");
+    if(save.goalDone>=save.goal){
+      $("crateMsg").innerHTML=txt+'<br><span class="bigword">🎯 GOAL MET!</span>';
+      save.goalDone=0;confetti(200);persist();
+    }
+  };
+});
+$("btnAgain").onclick=startRace;
+$("btnHome").onclick=goHome;
+
+/* ================= HOME / GARAGE ================= */
+function goHome(){
+  applyTheme();
+  const v=vehicle(save.vehicle);car.textContent=v.e;$("rideName").textContent=v.n;
+  car.style.left="3%";rival.style.left="0%";
+  $("hudCoins").textContent=save.coins;$("hudStreak").textContent=0;
+  $("rankLabel").textContent=rank().n;
+  const i=rankIdx(),nxt=RANKS[i+1];
+  if(nxt){const span=nxt.r-RANKS[i].r,done=save.races-RANKS[i].r;
+    $("levelfill").style.width=Math.min(100,done/span*100)+"%";
+    $("rankNext").textContent=(nxt.r-save.races)+" more race"+((nxt.r-save.races)===1?"":"s")+" to reach "+nxt.n;}
+  else{$("levelfill").style.width="100%";$("rankNext").textContent="Top rank reached! 🏆";}
+  const gr=$("goalRow");gr.innerHTML="";
+  for(let k=0;k<save.goal;k++){const d=document.createElement("div");
+    d.className="dot"+(k<save.goalDone?" done":"");d.textContent=k<save.goalDone?"✓":"";gr.appendChild(d);}
+  const br=$("badgeRow");br.innerHTML="";
+  BADGES.forEach(function(b){const s=document.createElement("span");
+    s.className="badge"+(save.badges.indexOf(b.id)>=0?" on":"");s.textContent=b.e;s.title=b.n;br.appendChild(s);});
+  $("btnPace").textContent="⏱️ Pace: "+(save.pace?({15:"Gentle",10:"Medium",7:"Fast",5:"Blazing"}[save.pace]||save.pace+"s"):"Off");
+  $("sub").textContent="Beat the rival to the flag!";
+  $("btnSound").textContent=save.sound?"🔊":"🔇";
+  screenTo("home");
+}
+$("btnSound").onclick=function(){
+  save.sound=!save.sound;persist();
+  $("btnSound").textContent=save.sound?"🔊":"🔇";
+  if(save.sound){ac();tone(880,0.12,"square",0.1);}
+};
+$("btnStart").onclick=function(){ac();startRace();};
+$("btnPace").onclick=function(){
+  const cyc=[0,15,10,7,5];let i=cyc.indexOf(save.pace);save.pace=cyc[(i+1)%cyc.length];persist();goHome();
+};
+$("btnGarage").onclick=function(){renderGarage();screenTo("garage");};
+$("btnBack").onclick=goHome;
+function renderGarage(){
+  const vr=$("vehicleRow");vr.innerHTML="";
+  VEHICLES.forEach(function(v){
+    const owned=save.unlocked.indexOf(v.id)>=0;
+    const t=document.createElement("button");
+    t.className="tile"+(save.vehicle===v.id?" sel":"")+(owned?"":" locked");
+    t.innerHTML='<span class="em">'+v.e+'</span>'+v.n+(owned?"":'<br><span class="cost">🪙'+v.cost+'</span>');
+    t.onclick=function(){
+      if(owned){save.vehicle=v.id;persist();renderGarage();
+        $("garageMsg").textContent="Now driving the "+v.n+"!";$("garageMsg").className="msg good";}
+      else if(save.coins>=v.cost){save.coins-=v.cost;save.unlocked.push(v.id);save.vehicle=v.id;
+        persist();$("hudCoins").textContent=save.coins;confetti(120);SFX.coin();renderGarage();
+        $("garageMsg").textContent="Unlocked the "+v.n+"! "+v.e;$("garageMsg").className="msg good";
+        if(save.unlocked.length>=5)award("rides");}
+      else{$("garageMsg").textContent="You need "+(v.cost-save.coins)+" more coins for that one.";
+        $("garageMsg").className="msg bad";}
+    };
+    vr.appendChild(t);
+  });
+  const tr=$("themeRow");tr.innerHTML="";
+  THEMES.forEach(function(th){
+    const open=rankIdx()>=th.lvl||save.races>=th.lvl*3;
+    const t=document.createElement("button");
+    t.className="tile"+(save.theme===th.id?" sel":"")+(open?"":" locked");
+    t.innerHTML='<span class="em">'+(th.id==="night"?"🌃":th.id==="snow"?"🏔️":th.id==="desert"?"🏜️":th.id==="sunset"?"🌇":"☀️")+'</span>'+th.n+
+      (open?"":'<br><span class="cost">rank '+(th.lvl)+'</span>');
+    t.onclick=function(){
+      if(open){save.theme=th.id;persist();applyTheme();renderGarage();}
+      else{$("garageMsg").textContent="Keep racing to unlock "+th.n+".";$("garageMsg").className="msg bad";}
+    };
+    tr.appendChild(t);
+  });
 }
 
-$("btnContinue").onclick=function(){
-  stage=2; idx=0; cleanRounds=0;
-  $("finishPanel").classList.add("hidden");
-  $("panel").classList.remove("hidden");
-  $("stageLabel").textContent="Stage 2 · Build the sentence";
-  $("prompt").textContent="Tap the words in order. Look for the capital letter and the period!";
-  $("sub").textContent="Put the scrambled words in order to build a sentence about cars.";
-  loadRound();
+/* ================= TEACHER SETUP ================= */
+function wordsToText(l){return l.map(function(o){return o.s.join("-");}).join("\n");}
+function sentsToText(l){return l.map(function(a){return a.join(" ");}).join("\n");}
+function textToWords(t){return t.split("\n").map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(line){const p=line.split("-").map(function(x){return x.trim();}).filter(Boolean);
+    return {w:p.join(""),s:p};});}
+function textToSents(t){return t.split("\n").map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(l){return l.split(/\s+/);});}
+function encodeSet(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
+function decodeSet(s){return JSON.parse(decodeURIComponent(escape(atob(s))));}
+function note(t,c){const n=$("setupNote");n.textContent=t;n.className="note "+(c||"");}
+
+$("gear").onclick=function(){
+  $("wordBox").value=wordsToText(WORDS);$("sentBox").value=sentsToText(SENTENCES);
+  $("paceSel").value=String(save.pace);$("lapsIn").value=save.laps;$("goalIn").value=save.goal;
+  note("");$("linkOut").classList.add("hidden");$("setupBox").classList.remove("hidden");
+};
+$("btnClose").onclick=function(){$("setupBox").classList.add("hidden");};
+$("btnDefaults").onclick=function(){
+  $("wordBox").value=wordsToText(DEFAULT_WORDS);$("sentBox").value=sentsToText(DEFAULT_SENTENCES);
+  note("Car words loaded — press Save & play.","ok");
+};
+$("btnSave").onclick=function(){
+  const w=textToWords($("wordBox").value),s=textToSents($("sentBox").value);
+  if(!w.length){note("Add at least one word first.","err");return;}
+  WORDS=w;if(s.length)SENTENCES=s;
+  save.pace=parseInt($("paceSel").value,10)||0;
+  save.laps=Math.max(1,Math.min(8,parseInt($("lapsIn").value,10)||3));
+  save.goal=Math.max(1,Math.min(10,parseInt($("goalIn").value,10)||4));
+  save.goalDone=0;wordCursor=0;sentCursor=0;persist();
+  try{localStorage.setItem(KEY+"set",JSON.stringify({words:WORDS,sentences:SENTENCES}));}catch(e){}
+  $("setupBox").classList.add("hidden");goHome();
+};
+$("btnLink").onclick=function(){
+  const w=textToWords($("wordBox").value),s=textToSents($("sentBox").value);
+  if(!w.length){note("Add at least one word first.","err");return;}
+  const url=location.origin+location.pathname+"?d="+encodeSet({words:w,sentences:s,
+    pace:parseInt($("paceSel").value,10)||0,laps:parseInt($("lapsIn").value,10)||3,
+    goal:parseInt($("goalIn").value,10)||4});
+  const o=$("linkOut");o.value=url;o.classList.remove("hidden");o.select();
+  try{navigator.clipboard.writeText(url);note("Link copied.","ok");}
+  catch(e){note("Copy the link from the box below.","ok");}
+};
+$("btnReset").onclick=function(){
+  save.coins=0;save.unlocked=["pickup","moto"];save.vehicle="pickup";save.theme="day";
+  save.races=0;save.badges=[];save.bestStreak=0;save.goalDone=0;persist();
+  note("Progress reset.","ok");goHome();
 };
 
-$("btnRestart").onclick=startGame;
-
-function startGame(){
-  stage=1; idx=0; score=0; streak=0; bestStreak=0; nitro=0; cleanRounds=0;
-  rideQueue=[];
-  $("stageLabel").textContent="Stage 1 · Build the word";
-  $("prompt").textContent="Read each chunk out loud as you tap it.";
-  $("sub").textContent="Tap each chunk left to right. Every chunk you read moves your car down the track!";
-  $("finishPanel").classList.add("hidden");
-  $("panel").classList.remove("hidden");
-  updateHud();
-  loadRound();
-}
-startGame();
+/* ================= GO ================= */
+loadSave();
+applyTheme();
+goHome();
 </script>
 </body>
 </html>
